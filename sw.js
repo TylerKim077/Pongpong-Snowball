@@ -1,5 +1,5 @@
 /* 오프라인 캐시: 한 번 접속하면 인터넷 없이도 실행됩니다. 파일을 고치면 VERSION을 올려 주세요. */
-const VERSION = 'ppong-v8';
+const VERSION = 'ppong-v9';
 const FILES = [
   './', './index.html', './style.css', './manifest.json',
   './js/core.js', './js/shop.js', './js/story.js', './js/comic.js', './js/audio.js', './js/art.js', './js/three.min.js', './js/r3d.js', './js/game.js', './js/ui.js',

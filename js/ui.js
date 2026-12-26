@@ -12,12 +12,28 @@
   /* ---------- 화면 크기 맞추기 (16:9 레터박스, 세로로 들면 자동으로 가로 화면으로 돌린다) ---------- */
   const app = $('#app');
   let rot = false;
+  /* 노치·홈바 같은 안전 영역을 재서 CSS 변수로 넣는다. 화면을 90도 돌려 쓸 때는 방향에 맞춰 바꿔 끼운다 */
+  let saProbe = null;
+  function safeInsets() {
+    if (!saProbe) {
+      saProbe = document.createElement('div');
+      saProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+      document.body.appendChild(saProbe);
+    }
+    const cs = getComputedStyle(saProbe);
+    let s = window.__SAFE || { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+    /* 시계방향 90도: 게임 왼쪽=화면 위, 게임 오른쪽=화면 아래, 게임 위=화면 오른쪽, 게임 아래=화면 왼쪽 */
+    const g = rot ? { t: s.r, r: s.b, b: s.l, l: s.t } : s;
+    const st = document.documentElement.style;
+    st.setProperty('--sat', g.t + 'px'); st.setProperty('--sar', g.r + 'px'); st.setProperty('--sab', g.b + 'px'); st.setProperty('--sal', g.l + 'px');
+  }
   function fit() {
     const iw = window.innerWidth, ih = window.innerHeight;
     rot = touchMode && ih > iw * 1.02;                                 /* 터치 기기를 세로로 들었을 때 */
     const w = rot ? ih : iw, h = rot ? iw : ih;
     app.style.width = w + 'px'; app.style.height = h + 'px';
     app.style.transform = rot ? 'translate(' + iw + 'px,0) rotate(90deg)' : 'none';
+    safeInsets();
     document.documentElement.style.setProperty('--vh', h / 100 + 'px'); document.documentElement.style.setProperty('--vw', w / 100 + 'px');
     let sw = w, sh = (w * 9) / 16;
     if (sh > h) { sh = h; sw = (h * 16) / 9; }
@@ -682,7 +698,7 @@
   function bindStick(el, tgt, onChange) {
     const knob = el.firstElementChild; let pid = null;
     const upd = (e) => {
-      const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, max = r.width * 0.36;
+      const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, max = r.width * 0.27;   /* 손잡이가 바닥 원 밖으로 안 나가게 */
       let dx = e.clientX - cx, dy = e.clientY - cy; if (rot) { const t = dx; dx = dy; dy = -t; }   /* 화면을 돌려 놓았으면 좌표도 돌린다 */
       const d = Math.hypot(dx, dy);
       if (d > max) { dx *= max / d; dy *= max / d; }
